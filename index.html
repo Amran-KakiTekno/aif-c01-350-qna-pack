@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS Certified AI Practitioner (AIF-C01) — 350 QnA Practice Pack</title>
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <a class="brand" href="index.html">
+      <div class="logo">AI</div>
+      <div>
+        <h1>AWS Certified AI Practitioner (AIF-C01)</h1>
+        <div class="subtitle">Complete 350-Question Interactive QnA Pack • No-Repeat Engine</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="btn-ghost" id="themeToggle" title="Toggle light/dark theme">☀️ Light</button>
+      <button class="btn-danger" id="resetBtn" title="Clear all saved progress">Reset Progress</button>
+    </div>
+  </header>
+
+  <nav class="site-nav" id="siteNav"></nav>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Bank Progress</div>
+      <div class="stat-value" id="statSeen">0 / 350</div>
+      <div class="stat-sub" id="statRemaining">350 unseen left</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overall Accuracy</div>
+      <div class="stat-value" id="statAcc">—</div>
+      <div class="stat-sub" id="statCounts">0 right • 0 wrong</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Current Streak</div>
+      <div class="stat-value" id="statStreak">0 🔥</div>
+      <div class="stat-sub" id="statBest">Best: 0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Saved / Missed</div>
+      <div class="stat-value" id="statBookmarks">0 ★</div>
+      <div class="stat-sub" id="statMissed">0 to review</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabPractice">🎯 Practice Session</button>
+    <button class="tab" id="tabBrowse">🔎 Search All 350</button>
+  </div>
+
+  <!-- SETUP PANEL -->
+  <div id="setupPanel" class="card">
+    <div class="setup-grid">
+      <div>
+        <label class="field-label" for="poolSelect">Question Pool</label>
+        <select id="poolSelect">
+          <option value="unseen">Random Unseen Only (Never Repeats)</option>
+          <option value="all">All 350 Questions (Shuffled)</option>
+          <option value="missed">Missed Questions Only</option>
+          <option value="bookmarked">Bookmarked Questions Only</option>
+          <option value="test-1">Practice Test 1 (Q1–50)</option>
+          <option value="test-2">Practice Test 2 (Q51–100)</option>
+          <option value="test-3">Practice Test 3 (Q101–150)</option>
+          <option value="test-4">Practice Test 4 (Q151–200)</option>
+          <option value="test-5">Practice Test 5 (Q201–250)</option>
+          <option value="test-6">Practice Test 6 (Q251–300)</option>
+          <option value="test-7">Practice Test 7 (Q301–350)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Questions per Session</label>
+        <div class="size-pills" id="sizePills">
+          <button class="pill" data-size="10">10</button>
+          <button class="pill" data-size="25">25</button>
+          <button class="pill active" data-size="50">50</button>
+          <button class="pill" data-size="100">100</button>
+          <button class="pill" data-size="350">All (350)</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div class="subtitle" id="poolInfo">350 unseen questions available.</div>
+      <button class="btn-primary" id="startBtn">Start Practice Session →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div id="quizPanel" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qCounter">Question 1 of 50</span>
+        <span id="sessionScore">Session: 0 / 0 (0%)</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="q-header">
+      <div class="badges">
+        <span class="badge" id="qSourceBadge">Test 1 • Q1</span>
+        <span class="badge badge-multi hidden" id="multiBadge">Select 2 answers</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" id="bookmarkBtn">☆ Bookmark</button>
+        <button class="btn-ghost" id="exitSessionBtn">✕ End Session</button>
+      </div>
+    </div>
+
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="feedback" id="feedbackBox">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div class="feedback-body" id="feedbackBody"></div>
+    </div>
+
+    <div class="q-footer">
+      <div class="kbd-hint">Keys: <strong>A–E</strong> select • <strong>Enter</strong> submit / next</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary hidden" id="submitMultiBtn">Submit Answer</button>
+        <button class="btn-primary hidden" id="nextBtn">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY PANEL -->
+  <div id="summaryPanel" class="card hidden">
+    <div class="summary-score">
+      <div class="stat-label">Session Complete</div>
+      <div class="summary-big" id="sumPct">0%</div>
+      <div class="subtitle" id="sumDetail">0 out of 0 correct</div>
+    </div>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+      <button class="btn-primary" id="nextBatchBtn">Start Next Random Batch →</button>
+      <button class="btn-secondary" id="drillMissedBtn">Drill Missed Questions</button>
+      <button class="btn-ghost" id="backSetupBtn">Back to Setup</button>
+    </div>
+    <div id="missedReviewWrap"></div>
+  </div>
+
+  <!-- BROWSE PANEL -->
+  <div id="browsePanel" class="card hidden">
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <input type="text" id="searchInput" placeholder="Search all 350 questions (e.g., Bedrock, SageMaker, ROUGE, PrivateLink, Guardrails)..." style="flex:1; min-width:220px;" />
+      <select id="browseTestFilter" style="width:auto; min-width:160px;">
+        <option value="all">All 7 Tests (350)</option>
+        <option value="1">Practice Test 1</option>
+        <option value="2">Practice Test 2</option>
+        <option value="3">Practice Test 3</option>
+        <option value="4">Practice Test 4</option>
+        <option value="5">Practice Test 5</option>
+        <option value="6">Practice Test 6</option>
+        <option value="7">Practice Test 7</option>
+      </select>
+    </div>
+    <div class="subtitle" id="browseCount" style="margin-bottom:12px;">Showing 350 questions</div>
+    <div class="browse-list" id="browseList"></div>
+  </div>
+</div>
+
+<script src="data/test1.js"></script>
+<script src="data/test2.js"></script>
+<script src="data/test3.js"></script>
+<script src="data/test4.js"></script>
+<script src="data/test5.js"></script>
+<script src="data/test6.js"></script>
+<script src="data/test7.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const QUESTIONS = loadAllQuestions();
+
+let state = loadState();
+let sessionSize = 50;
+let sessionQueue = [];
+let currentIdx = 0;
+let sessionCorrect = 0;
+let sessionAnswered = 0;
+let sessionMissed = [];
+let selectedLetters = new Set();
+let questionLocked = false;
+
+function getPool(poolType) {
+  if (poolType === "unseen") return QUESTIONS.filter(q => !state.seen[q.id]);
+  if (poolType === "all") return QUESTIONS.slice();
+  if (poolType === "missed") return QUESTIONS.filter(q => state.missed[q.id]);
+  if (poolType === "bookmarked") return QUESTIONS.filter(q => state.bookmarks[q.id]);
+  if (poolType.startsWith("test-")) {
+    const t = parseInt(poolType.split("-")[1], 10);
+    return QUESTIONS.filter(q => q.test === t);
+  }
+  return QUESTIONS.slice();
+}
+
+function updateStats() {
+  const seenCount = Object.keys(state.seen).length;
+  const correctCount = Object.keys(state.correct).length;
+  const missedCount = Object.keys(state.missed).length;
+  const bmCount = Object.keys(state.bookmarks).length;
+
+  document.getElementById("statSeen").textContent = `${seenCount} / ${QUESTIONS.length}`;
+  document.getElementById("statRemaining").textContent = `${QUESTIONS.length - seenCount} unseen left`;
+  const totalGraded = correctCount + missedCount;
+  document.getElementById("statAcc").textContent = totalGraded ? `${Math.round((correctCount / totalGraded) * 100)}%` : "—";
+  document.getElementById("statCounts").textContent = `${correctCount} right • ${missedCount} wrong`;
+  document.getElementById("statStreak").textContent = `${state.streak} 🔥`;
+  document.getElementById("statBest").textContent = `Best: ${state.bestStreak}`;
+  document.getElementById("statBookmarks").textContent = `${bmCount} ★`;
+  document.getElementById("statMissed").textContent = `${missedCount} to review`;
+
+  const pool = getPool(document.getElementById("poolSelect").value);
+  const poolInfo = document.getElementById("poolInfo");
+  const startBtn = document.getElementById("startBtn");
+  if (pool.length === 0) {
+    poolInfo.textContent = "No questions in this pool right now. Pick another pool or reset progress.";
+    startBtn.disabled = true;
+  } else {
+    const willRun = Math.min(sessionSize, pool.length);
+    poolInfo.textContent = `${pool.length} questions available in this pool • Session will run ${willRun} randomized question${willRun > 1 ? "s" : ""}.`;
+    startBtn.disabled = false;
+  }
+}
+
+function startSession(overridePool) {
+  const poolType = overridePool || document.getElementById("poolSelect").value;
+  if (overridePool) document.getElementById("poolSelect").value = overridePool;
+  const pool = getPool(poolType);
+  if (!pool.length) return;
+  sessionQueue = shuffle(pool).slice(0, Math.min(sessionSize, pool.length));
+  currentIdx = 0;
+  sessionCorrect = 0;
+  sessionAnswered = 0;
+  sessionMissed = [];
+
+  document.getElementById("setupPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("browsePanel").classList.add("hidden");
+  document.getElementById("quizPanel").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = sessionQueue[currentIdx];
+  questionLocked = false;
+  selectedLetters = new Set();
+
+  document.getElementById("qCounter").textContent = `Question ${currentIdx + 1} of ${sessionQueue.length}`;
+  const pct = sessionAnswered ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+  document.getElementById("sessionScore").textContent = `Session: ${sessionCorrect} / ${sessionAnswered} (${pct}%)`;
+  document.getElementById("progressFill").style.width = `${((currentIdx) / sessionQueue.length) * 100}%`;
+
+  document.getElementById("qSourceBadge").textContent = `Practice Test ${q.test} • Q${q.qnum} (#${q.id})`;
+  const isMulti = q.answers.length > 1;
+  const multiBadge = document.getElementById("multiBadge");
+  multiBadge.classList.toggle("hidden", !isMulti);
+  if (isMulti) multiBadge.textContent = `Select ${q.answers.length} answers`;
+
+  updateBookmarkBtn(q.id);
+  document.getElementById("qText").textContent = q.question;
+
+  const wrap = document.getElementById("optionsWrap");
+  wrap.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.dataset.letter = opt.letter;
+    btn.innerHTML = `<span class="opt-letter">${opt.letter}</span><span>${escapeHtml(opt.text)}</span>`;
+    btn.addEventListener("click", () => handleSelect(opt.letter));
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  document.getElementById("submitMultiBtn").classList.toggle("hidden", !isMulti);
+  document.getElementById("submitMultiBtn").disabled = true;
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function handleSelect(letter) {
+  if (questionLocked) return;
+  const q = sessionQueue[currentIdx];
+  const isMulti = q.answers.length > 1;
+  if (!isMulti) {
+    selectedLetters = new Set([letter]);
+    gradeQuestion();
+  } else {
+    if (selectedLetters.has(letter)) {
+      selectedLetters.delete(letter);
+    } else if (selectedLetters.size < q.answers.length) {
+      selectedLetters.add(letter);
+    }
+    document.querySelectorAll(".option").forEach(btn => {
+      btn.classList.toggle("selected", selectedLetters.has(btn.dataset.letter));
+    });
+    document.getElementById("submitMultiBtn").disabled = selectedLetters.size !== q.answers.length;
+  }
+}
+
+function gradeQuestion() {
+  if (questionLocked) return;
+  questionLocked = true;
+  const q = sessionQueue[currentIdx];
+  const chosen = Array.from(selectedLetters).sort();
+  const expected = q.answers.slice().sort();
+  const isCorrect = chosen.length === expected.length && chosen.every((v, i) => v === expected[i]);
+
+  sessionAnswered++;
+  state.seen[q.id] = true;
+  if (isCorrect) {
+    sessionCorrect++;
+    state.correct[q.id] = true;
+    delete state.missed[q.id];
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    state.missed[q.id] = true;
+    delete state.correct[q.id];
+    state.streak = 0;
+    sessionMissed.push({ q, chosen });
+  }
+  saveState(state);
+  updateStats();
+
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.disabled = true;
+    const l = btn.dataset.letter;
+    const inExpected = expected.includes(l);
+    const inChosen = chosen.includes(l);
+    btn.classList.remove("selected");
+    if (inExpected) btn.classList.add("correct");
+    else if (inChosen && !inExpected) btn.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${isCorrect ? "is-correct" : "is-wrong"}`;
+  document.getElementById("feedbackTitle").textContent = isCorrect
+    ? `✓ Correct! (${expected.join(", ")})`
+    : `✗ Incorrect — Correct Answer: ${expected.join(", ")}`;
+  document.getElementById("feedbackBody").textContent = q.explanation || "No explanation available for this question.";
+
+  const pct = Math.round((sessionCorrect / sessionAnswered) * 100);
+  document.getElementById("sessionScore").textContent = `Session: ${sessionCorrect} / ${sessionAnswered} (${pct}%)`;
+  document.getElementById("progressFill").style.width = `${((currentIdx + 1) / sessionQueue.length) * 100}%`;
+
+  document.getElementById("submitMultiBtn").classList.add("hidden");
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = currentIdx + 1 < sessionQueue.length ? "Next Question →" : "Finish & View Summary →";
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  if (currentIdx + 1 < sessionQueue.length) {
+    currentIdx++;
+    renderQuestion();
+  } else {
+    showSummary();
+  }
+}
+
+function showSummary() {
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.remove("hidden");
+  const pct = sessionAnswered ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+  document.getElementById("sumPct").textContent = `${pct}%`;
+  document.getElementById("sumDetail").textContent = `${sessionCorrect} out of ${sessionAnswered} answered correctly`;
+
+  const wrap = document.getElementById("missedReviewWrap");
+  if (sessionMissed.length === 0) {
+    wrap.innerHTML = `<div class="subtitle" style="text-align:center;">🎉 Perfect session — zero missed questions!</div>`;
+  } else {
+    wrap.innerHTML = `<h3 style="margin-bottom:8px; font-size:1rem;">Missed Questions (${sessionMissed.length})</h3>` +
+      sessionMissed.map(item => `
+        <div class="missed-item">
+          <div class="missed-q">[Test ${item.q.test} • Q${item.q.qnum}] ${escapeHtml(item.q.question)}</div>
+          <div class="missed-ans">Correct: ${item.q.answers.join(", ")} (You picked: ${item.chosen.join(", ")})</div>
+          <div class="missed-exp">${escapeHtml(item.q.explanation)}</div>
+        </div>
+      `).join("");
+  }
+  document.getElementById("drillMissedBtn").classList.toggle("hidden", Object.keys(state.missed).length === 0);
+}
+
+function updateBookmarkBtn(qid) {
+  const btn = document.getElementById("bookmarkBtn");
+  const isBm = !!state.bookmarks[qid];
+  btn.textContent = isBm ? "★ Bookmarked" : "☆ Bookmark";
+  btn.style.color = isBm ? "var(--accent)" : "";
+}
+
+function renderBrowse() {
+  const term = document.getElementById("searchInput").value.trim().toLowerCase();
+  const tf = document.getElementById("browseTestFilter").value;
+  const filtered = QUESTIONS.filter(q => {
+    if (tf !== "all" && q.test !== parseInt(tf, 10)) return false;
+    if (!term) return true;
+    return q.question.toLowerCase().includes(term) ||
+      q.explanation.toLowerCase().includes(term) ||
+      q.options.some(o => o.text.toLowerCase().includes(term));
+  });
+  document.getElementById("browseCount").textContent = `Showing ${filtered.length} of ${QUESTIONS.length} questions`;
+  const list = document.getElementById("browseList");
+  list.innerHTML = filtered.slice(0, 120).map(q => `
+    <div class="browse-card">
+      <div class="badges" style="margin-bottom:6px;">
+        <span class="badge">Test ${q.test} • Q${q.qnum} (#${q.id})</span>
+        ${state.correct[q.id] ? '<span class="badge" style="color:var(--green)">✓ Mastered</span>' : ''}
+        ${state.missed[q.id] ? '<span class="badge" style="color:var(--red)">✗ Missed</span>' : ''}
+      </div>
+      <div style="font-weight:600; margin-bottom:8px;">${escapeHtml(q.question)}</div>
+      <div style="font-size:0.88rem; color:var(--muted); margin-bottom:8px;">
+        ${q.options.map(o => `<div><strong>${o.letter}.</strong> ${escapeHtml(o.text)}</div>`).join("")}
+      </div>
+      <details>
+        <summary style="cursor:pointer; color:var(--accent); font-weight:600; font-size:0.88rem;">Reveal Answer & Explanation</summary>
+        <div class="browse-ans">
+          <div style="color:var(--green); font-weight:700; margin-bottom:4px;">Correct Answer: ${q.answers.join(", ")}</div>
+          <div>${escapeHtml(q.explanation)}</div>
+        </div>
+      </details>
+    </div>
+  `).join("") + (filtered.length > 120 ? `<div class="subtitle" style="text-align:center; padding:10px;">Showing first 120 matches — narrow your search or select a Practice Test to see more.</div>` : "");
+}
+
+// Event bindings
+document.getElementById("sizePills").addEventListener("click", e => {
+  if (!e.target.classList.contains("pill")) return;
+  document.querySelectorAll("#sizePills .pill").forEach(p => p.classList.remove("active"));
+  e.target.classList.add("active");
+  sessionSize = parseInt(e.target.dataset.size, 10);
+  updateStats();
+});
+document.getElementById("poolSelect").addEventListener("change", updateStats);
+document.getElementById("startBtn").addEventListener("click", () => startSession());
+document.getElementById("submitMultiBtn").addEventListener("click", gradeQuestion);
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+document.getElementById("exitSessionBtn").addEventListener("click", () => {
+  if (sessionAnswered > 0) showSummary();
+  else {
+    document.getElementById("quizPanel").classList.add("hidden");
+    document.getElementById("setupPanel").classList.remove("hidden");
+  }
+});
+document.getElementById("bookmarkBtn").addEventListener("click", () => {
+  const q = sessionQueue[currentIdx];
+  if (state.bookmarks[q.id]) delete state.bookmarks[q.id];
+  else state.bookmarks[q.id] = true;
+  saveState(state);
+  updateBookmarkBtn(q.id);
+  updateStats();
+});
+document.getElementById("nextBatchBtn").addEventListener("click", () => startSession("unseen"));
+document.getElementById("drillMissedBtn").addEventListener("click", () => startSession("missed"));
+document.getElementById("backSetupBtn").addEventListener("click", () => {
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+  updateStats();
+});
+
+document.getElementById("tabPractice").addEventListener("click", () => {
+  document.getElementById("tabPractice").classList.add("active");
+  document.getElementById("tabBrowse").classList.remove("active");
+  document.getElementById("browsePanel").classList.add("hidden");
+  if (document.getElementById("quizPanel").classList.contains("hidden") &&
+      document.getElementById("summaryPanel").classList.contains("hidden")) {
+    document.getElementById("setupPanel").classList.remove("hidden");
+  }
+});
+document.getElementById("tabBrowse").addEventListener("click", () => {
+  document.getElementById("tabBrowse").classList.add("active");
+  document.getElementById("tabPractice").classList.remove("active");
+  document.getElementById("setupPanel").classList.add("hidden");
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("browsePanel").classList.remove("hidden");
+  renderBrowse();
+});
+document.getElementById("searchInput").addEventListener("input", renderBrowse);
+document.getElementById("browseTestFilter").addEventListener("change", renderBrowse);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all seen, accuracy, streak, and bookmark progress across all 350 questions?")) return;
+  const theme = state.theme;
+  state = defaultState();
+  state.theme = theme;
+  saveState(state);
+  updateStats();
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+});
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("quizPanel").classList.contains("hidden")) return;
+  const key = e.key.toUpperCase();
+  const mapNum = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E" };
+  const letter = mapNum[key] || (["A","B","C","D","E"].includes(key) ? key : null);
+  if (letter && !questionLocked) {
+    const q = sessionQueue[currentIdx];
+    if (q.options.some(o => o.letter === letter)) handleSelect(letter);
+  } else if (e.key === "Enter") {
+    if (!questionLocked && !document.getElementById("submitMultiBtn").classList.contains("hidden") && !document.getElementById("submitMultiBtn").disabled) {
+      gradeQuestion();
+    } else if (questionLocked) {
+      nextQuestion();
+    }
+  }
+});
+
+renderNav("index");
+applyTheme(state);
+wireThemeToggle(state);
+updateStats();
+</script>
+</body>
+</html>

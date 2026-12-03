@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Open Book Revision — AIF-C01 Practice Pack</title>
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <a class="brand" href="index.html">
+      <div class="logo">📖</div>
+      <div>
+        <h1>Open Book Revision</h1>
+        <div class="subtitle">Trial run with the book open — notes stay visible while you answer</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="btn-ghost" id="themeToggle" title="Toggle light/dark theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <nav class="site-nav" id="siteNav"></nav>
+
+  <!-- SETUP PANEL -->
+  <div id="setupPanel" class="card">
+    <div class="setup-grid">
+      <div>
+        <label class="field-label" for="scopeSelect">Scope</label>
+        <select id="scopeSelect">
+          <option value="all">All 350 Questions</option>
+          <option value="test-1">Practice Test 1 (Q1–50)</option>
+          <option value="test-2">Practice Test 2 (Q51–100)</option>
+          <option value="test-3">Practice Test 3 (Q101–150)</option>
+          <option value="test-4">Practice Test 4 (Q151–200)</option>
+          <option value="test-5">Practice Test 5 (Q201–250)</option>
+          <option value="test-6">Practice Test 6 (Q251–300)</option>
+          <option value="test-7">Practice Test 7 (Q301–350)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Questions in This Trial</label>
+        <div class="size-pills" id="sizePills">
+          <button class="pill" data-size="10">10</button>
+          <button class="pill active" data-size="25">25</button>
+          <button class="pill" data-size="50">50</button>
+          <button class="pill" data-size="350">All</button>
+        </div>
+      </div>
+    </div>
+    <div class="subtitle" style="margin-bottom:16px;">
+      How it works: read the question, answer it yourself, then check — the 📘 Open Book Notes with the full
+      explanation stay visible the whole time, like a trial exam with the book open.
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div class="subtitle" id="scopeInfo"></div>
+      <button class="btn-primary" id="startBtn">Start Open Book Trial →</button>
+    </div>
+  </div>
+
+  <!-- SESSION PANEL -->
+  <div id="quizPanel" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qCounter">Question 1 of 25</span>
+        <span id="sessionScore">Checked: 0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="q-header">
+      <div class="badges">
+        <span class="badge" id="qSourceBadge">Test 1 • Q1</span>
+        <span class="badge badge-multi hidden" id="multiBadge">Select 2 answers</span>
+      </div>
+      <button class="btn-ghost" id="exitSessionBtn">✕ End Trial</button>
+    </div>
+
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="feedback" id="feedbackBox">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div class="feedback-body" id="feedbackBody"></div>
+    </div>
+
+    <div class="ob-notes" id="obNotes">
+      <div class="ob-title">📘 Open Book Notes</div>
+      <div class="ob-body" id="obBody"></div>
+    </div>
+
+    <div class="q-footer">
+      <div class="kbd-hint">Keys: <strong>A–E</strong> pick • <strong>Enter</strong> next — notes stay open</div>
+      <button class="btn-primary hidden" id="nextBtn">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY PANEL -->
+  <div id="summaryPanel" class="card hidden">
+    <div class="summary-score">
+      <div class="stat-label">Trial Complete</div>
+      <div class="summary-big" id="sumPct">0%</div>
+      <div class="subtitle" id="sumDetail">0 out of 0 checked</div>
+    </div>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+      <button class="btn-primary" id="againBtn">Another Trial →</button>
+      <button class="btn-secondary" id="retestBtn">Re-run Same Questions</button>
+      <button class="btn-ghost" id="backSetupBtn">Change Setup</button>
+    </div>
+    <div id="missedReviewWrap"></div>
+  </div>
+</div>
+
+<script src="data/test1.js"></script>
+<script src="data/test2.js"></script>
+<script src="data/test3.js"></script>
+<script src="data/test4.js"></script>
+<script src="data/test5.js"></script>
+<script src="data/test6.js"></script>
+<script src="data/test7.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const QUESTIONS = loadAllQuestions();
+let state = loadState();
+let sessionQueue = [], currentIdx = 0, sessionCorrect = 0, sessionAnswered = 0, sessionMissed = [];
+let selectedLetters = new Set(), locked = false;
+let lastQueue = null;
+
+function getScope(val) {
+  if (val === "all") return QUESTIONS.slice();
+  const t = parseInt(val.split("-")[1], 10);
+  return QUESTIONS.filter(q => q.test === t);
+}
+
+function updateScopeInfo() {
+  const n = getScope(document.getElementById("scopeSelect").value).length;
+  document.getElementById("scopeInfo").textContent = `${n} questions available in this scope.`;
+}
+
+function startSession(queue) {
+  sessionQueue = queue || shuffle(getScope(document.getElementById("scopeSelect").value))
+    .slice(0, getCurrentSize());
+  if (!sessionQueue.length) return;
+  lastQueue = sessionQueue;
+  currentIdx = 0; sessionCorrect = 0; sessionAnswered = 0; sessionMissed = [];
+  document.getElementById("setupPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("quizPanel").classList.remove("hidden");
+  renderQuestion();
+}
+
+function getCurrentSize() {
+  const active = document.querySelector("#sizePills .pill.active");
+  const size = active ? parseInt(active.dataset.size, 10) : 25;
+  const scope = getScope(document.getElementById("scopeSelect").value).length;
+  return Math.min(size, scope);
+}
+
+function renderQuestion() {
+  const q = sessionQueue[currentIdx];
+  locked = false;
+  selectedLetters = new Set();
+
+  document.getElementById("qCounter").textContent = `Question ${currentIdx + 1} of ${sessionQueue.length}`;
+  document.getElementById("sessionScore").textContent = `Checked: ${sessionCorrect} / ${sessionAnswered}`;
+  document.getElementById("progressFill").style.width = `${(currentIdx / sessionQueue.length) * 100}%`;
+  document.getElementById("qSourceBadge").textContent = `Practice Test ${q.test} • Q${q.qnum}`;
+  const isMulti = q.answers.length > 1;
+  const multiBadge = document.getElementById("multiBadge");
+  multiBadge.classList.toggle("hidden", !isMulti);
+  if (isMulti) multiBadge.textContent = `Select ${q.answers.length} answers`;
+
+  document.getElementById("qText").textContent = q.question;
+  const wrap = document.getElementById("optionsWrap");
+  wrap.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.dataset.letter = opt.letter;
+    btn.innerHTML = `<span class="opt-letter">${opt.letter}</span><span>${escapeHtml(opt.text)}</span>`;
+    btn.addEventListener("click", () => handleSelect(opt.letter));
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById("feedbackBox").className = "feedback";
+  document.getElementById("nextBtn").classList.add("hidden");
+
+  // Open book notes are always visible
+  document.getElementById("obBody").textContent =
+    `Correct answer: ${q.answers.join(", ")} — ${q.explanation}`;
+}
+
+function handleSelect(letter) {
+  if (locked) return;
+  const q = sessionQueue[currentIdx];
+  const isMulti = q.answers.length > 1;
+  if (!isMulti) {
+    selectedLetters = new Set([letter]);
+    check();
+  } else {
+    if (selectedLetters.has(letter)) selectedLetters.delete(letter);
+    else if (selectedLetters.size < q.answers.length) selectedLetters.add(letter);
+    document.querySelectorAll(".option").forEach(btn => {
+      btn.classList.toggle("selected", selectedLetters.has(btn.dataset.letter));
+    });
+    if (selectedLetters.size === q.answers.length) check();
+  }
+}
+
+function check() {
+  if (locked) return;
+  locked = true;
+  const q = sessionQueue[currentIdx];
+  const chosen = Array.from(selectedLetters).sort();
+  const expected = q.answers.slice().sort();
+  const isCorrect = chosen.length === expected.length && chosen.every((v, i) => v === expected[i]);
+
+  sessionAnswered++;
+  if (isCorrect) sessionCorrect++;
+  else sessionMissed.push({ q, chosen });
+
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.disabled = true;
+    const l = btn.dataset.letter;
+    const inExpected = expected.includes(l);
+    const inChosen = chosen.includes(l);
+    btn.classList.remove("selected");
+    if (inExpected) btn.classList.add("correct");
+    else if (inChosen && !inExpected) btn.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${isCorrect ? "is-correct" : "is-wrong"}`;
+  document.getElementById("feedbackTitle").textContent = isCorrect
+    ? `✓ Correct — same as the notes!`
+    : `✗ Not quite — Correct Answer: ${expected.join(", ")}`;
+  document.getElementById("feedbackBody").textContent = isCorrect
+    ? "Compare your reasoning with the Open Book Notes below to lock it in."
+    : "Re-read the Open Book Notes below — the full reasoning is right there.";
+
+  document.getElementById("sessionScore").textContent = `Checked: ${sessionCorrect} / ${sessionAnswered}`;
+  document.getElementById("progressFill").style.width = `${((currentIdx + 1) / sessionQueue.length) * 100}%`;
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = currentIdx + 1 < sessionQueue.length ? "Next Question →" : "Finish Trial →";
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  if (currentIdx + 1 < sessionQueue.length) {
+    currentIdx++;
+    renderQuestion();
+  } else {
+    showSummary();
+  }
+}
+
+function showSummary() {
+  document.getElementById("quizPanel").classList.add("hidden");
+  document.getElementById("summaryPanel").classList.remove("hidden");
+  const pct = sessionAnswered ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+  document.getElementById("sumPct").textContent = `${pct}%`;
+  document.getElementById("sumDetail").textContent = `${sessionCorrect} out of ${sessionAnswered} checked correctly`;
+
+  const wrap = document.getElementById("missedReviewWrap");
+  if (sessionMissed.length === 0) {
+    wrap.innerHTML = `<div class="subtitle" style="text-align:center;">🎉 Clean trial — nothing missed. Ready for the Real Test?</div>`;
+  } else {
+    wrap.innerHTML = `<h3 style="margin-bottom:8px; font-size:1rem;">To Revisit (${sessionMissed.length})</h3>` +
+      sessionMissed.map(item => `
+        <div class="missed-item">
+          <div class="missed-q">[Test ${item.q.test} • Q${item.q.qnum}] ${escapeHtml(item.q.question)}</div>
+          <div class="missed-ans">Correct: ${item.q.answers.join(", ")}${item.chosen.length ? ` (You picked: ${item.chosen.join(", ")})` : ""}</div>
+          <div class="missed-exp">${escapeHtml(item.q.explanation)}</div>
+        </div>
+      `).join("");
+  }
+}
+
+document.getElementById("sizePills").addEventListener("click", e => {
+  if (!e.target.classList.contains("pill")) return;
+  document.querySelectorAll("#sizePills .pill").forEach(p => p.classList.remove("active"));
+  e.target.classList.add("active");
+});
+document.getElementById("scopeSelect").addEventListener("change", updateScopeInfo);
+document.getElementById("startBtn").addEventListener("click", () => startSession());
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+document.getElementById("exitSessionBtn").addEventListener("click", showSummary);
+document.getElementById("againBtn").addEventListener("click", () => {
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+});
+document.getElementById("retestBtn").addEventListener("click", () => startSession(shuffle(lastQueue)));
+document.getElementById("backSetupBtn").addEventListener("click", () => {
+  document.getElementById("summaryPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+});
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("quizPanel").classList.contains("hidden")) return;
+  const key = e.key.toUpperCase();
+  const mapNum = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E" };
+  const letter = mapNum[key] || (["A","B","C","D","E"].includes(key) ? key : null);
+  if (letter && !locked) {
+    const q = sessionQueue[currentIdx];
+    if (q.options.some(o => o.letter === letter)) handleSelect(letter);
+  } else if (e.key === "Enter" && locked) {
+    nextQuestion();
+  }
+});
+
+renderNav("revision");
+applyTheme(state);
+wireThemeToggle(state);
+updateScopeInfo();
+</script>
+</body>
+</html>

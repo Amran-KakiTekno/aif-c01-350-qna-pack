@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real Test — AIF-C01 Practice Pack</title>
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <a class="brand" href="index.html">
+      <div class="logo">🏁</div>
+      <div>
+        <h1>Real Test — Exam Simulation</h1>
+        <div class="subtitle">No feedback until you submit • countdown timer • full review at the end</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="btn-ghost" id="themeToggle" title="Toggle light/dark theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <nav class="site-nav" id="siteNav"></nav>
+
+  <!-- SETUP PANEL -->
+  <div id="setupPanel" class="card">
+    <div class="setup-grid">
+      <div>
+        <label class="field-label">Exam Format</label>
+        <div class="size-pills" id="presetPills">
+          <button class="pill" data-size="20" data-minutes="30">Quick Check • 20 Q / 30 min</button>
+          <button class="pill active" data-size="65" data-minutes="90">Real Exam • 65 Q / 90 min</button>
+          <button class="pill" data-size="100" data-minutes="150">Marathon • 100 Q / 150 min</button>
+        </div>
+        <div class="subtitle" style="margin-top:10px;">
+          The real AIF-C01 exam runs 65 questions in 90 minutes with a scaled pass mark of 700/1000
+          (roughly 70%). This simulation uses the same target.
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="scopeSelect">Question Source</label>
+        <select id="scopeSelect">
+          <option value="all">All 350 Questions (Random Draw)</option>
+          <option value="test-1">Practice Test 1 (Q1–50)</option>
+          <option value="test-2">Practice Test 2 (Q51–100)</option>
+          <option value="test-3">Practice Test 3 (Q101–150)</option>
+          <option value="test-4">Practice Test 4 (Q151–200)</option>
+          <option value="test-5">Practice Test 5 (Q201–250)</option>
+          <option value="test-6">Practice Test 6 (Q251–300)</option>
+          <option value="test-7">Practice Test 7 (Q301–350)</option>
+        </select>
+        <label class="field-label" for="orderSelect" style="margin-top:14px;">Question Order</label>
+        <select id="orderSelect">
+          <option value="random">Shuffled</option>
+          <option value="seq">Original Order</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div class="subtitle" id="scopeInfo"></div>
+      <button class="btn-primary" id="startBtn">Start Test →</button>
+    </div>
+  </div>
+
+  <!-- TEST PANEL -->
+  <div id="testPanel" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qCounter">Question 1 of 65</span>
+        <span id="answeredCount">Answered: 0 / 65</span>
+        <span class="timer" id="timer">90:00</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="q-header">
+      <div class="badges">
+        <span class="badge" id="qPosBadge">Q1</span>
+        <span class="badge" id="qSourceBadge">Test 1 • Q1</span>
+        <span class="badge badge-multi hidden" id="multiBadge">Select 2 answers</span>
+        <span class="badge badge-flag hidden" id="flagBadge">⚑ Flagged</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" id="flagBtn">⚑ Flag for Review</button>
+        <button class="btn-ghost" id="exitTestBtn">✕ Abandon</button>
+      </div>
+    </div>
+
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="q-footer">
+      <div class="kbd-hint">Keys: <strong>A–E</strong> toggle • <strong>←/→</strong> navigate — answers can be changed until you submit</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" id="prevBtn">← Previous</button>
+        <button class="btn-primary" id="nextBtn">Next →</button>
+        <button class="btn-primary" id="submitTestBtn" style="background:var(--green); color:#fff;">Submit Test</button>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+      <div class="stat-label" style="margin-bottom:8px;">Question Navigator — green = answered, ⚑ = flagged</div>
+      <div class="qnav-grid" id="qnavGrid"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div id="resultsPanel" class="card hidden">
+    <div class="summary-score">
+      <div class="stat-label">Test Complete</div>
+      <div class="summary-big" id="resPct">0%</div>
+      <div style="font-size:1.05rem; font-weight:700; margin-bottom:4px;" id="resVerdict"></div>
+      <div class="subtitle" id="resDetail"></div>
+    </div>
+    <div class="stat-row" id="resStats"></div>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+      <button class="btn-primary" id="retakeBtn">Retake →</button>
+      <button class="btn-ghost" id="backSetupBtn">Change Setup</button>
+    </div>
+    <div style="display:flex; justify-content:center; margin-bottom:12px;">
+      <div class="size-pills" id="reviewFilter">
+        <button class="pill active" data-f="wrong">Wrong Only</button>
+        <button class="pill" data-f="all">All Questions</button>
+      </div>
+    </div>
+    <div id="reviewWrap"></div>
+  </div>
+</div>
+
+<script src="data/test1.js"></script>
+<script src="data/test2.js"></script>
+<script src="data/test3.js"></script>
+<script src="data/test4.js"></script>
+<script src="data/test5.js"></script>
+<script src="data/test6.js"></script>
+<script src="data/test7.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const QUESTIONS = loadAllQuestions();
+const PASS_PCT = 70;
+let state = loadState();
+let testItems = [];      // { q, chosen:Set, flagged:bool }
+let currentIdx = 0;
+let timerId = null;
+let remainingSec = 0;
+let totalSec = 0;
+let submitted = false;
+
+function getScope(val) {
+  if (val === "all") return QUESTIONS.slice();
+  const t = parseInt(val.split("-")[1], 10);
+  return QUESTIONS.filter(q => q.test === t);
+}
+
+function activePreset() {
+  const pill = document.querySelector("#presetPills .pill.active");
+  return { size: parseInt(pill.dataset.size, 10), minutes: parseInt(pill.dataset.minutes, 10) };
+}
+
+function updateScopeInfo() {
+  const p = activePreset();
+  const n = getScope(document.getElementById("scopeSelect").value).length;
+  document.getElementById("scopeInfo").textContent = `${n} questions available — this test will draw ${Math.min(p.size, n)} and give you ${p.minutes} minutes.`;
+}
+
+function startTest() {
+  const p = activePreset();
+  const scope = getScope(document.getElementById("scopeSelect").value);
+  if (!scope.length) return;
+  const order = document.getElementById("orderSelect").value;
+  let pool = order === "random" ? shuffle(scope) : scope.slice();
+  pool = pool.slice(0, Math.min(p.size, scope.length));
+  testItems = pool.map(q => ({ q, chosen: new Set(), flagged: false }));
+  currentIdx = 0;
+  submitted = false;
+  totalSec = p.minutes * 60;
+  remainingSec = totalSec;
+
+  document.getElementById("setupPanel").classList.add("hidden");
+  document.getElementById("resultsPanel").classList.add("hidden");
+  document.getElementById("testPanel").classList.remove("hidden");
+
+  startTimer();
+  renderQuestion();
+  renderNavGrid();
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  updateTimerDisplay();
+  timerId = setInterval(() => {
+    remainingSec--;
+    updateTimerDisplay();
+    if (remainingSec <= 0) {
+      clearInterval(timerId);
+      submitTest(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("timer");
+  el.textContent = formatClock(Math.max(0, remainingSec));
+  el.classList.toggle("danger", remainingSec <= 300 && !submitted);
+}
+
+function renderQuestion() {
+  const item = testItems[currentIdx];
+  const q = item.q;
+
+  document.getElementById("qCounter").textContent = `Question ${currentIdx + 1} of ${testItems.length}`;
+  document.getElementById("progressFill").style.width = `${(currentIdx / testItems.length) * 100}%`;
+  document.getElementById("qPosBadge").textContent = `Q${currentIdx + 1}`;
+  document.getElementById("qSourceBadge").textContent = `Test ${q.test} • Q${q.qnum}`;
+  const isMulti = q.answers.length > 1;
+  const multiBadge = document.getElementById("multiBadge");
+  multiBadge.classList.toggle("hidden", !isMulti);
+  if (isMulti) multiBadge.textContent = `Select ${q.answers.length} answers`;
+  document.getElementById("flagBadge").classList.toggle("hidden", !item.flagged);
+  const flagBtn = document.getElementById("flagBtn");
+  flagBtn.textContent = item.flagged ? "⚑ Unflag" : "⚑ Flag for Review";
+  flagBtn.style.color = item.flagged ? "var(--red)" : "";
+
+  document.getElementById("qText").textContent = q.question;
+  const wrap = document.getElementById("optionsWrap");
+  wrap.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.dataset.letter = opt.letter;
+    if (item.chosen.has(opt.letter)) btn.classList.add("selected");
+    btn.innerHTML = `<span class="opt-letter">${opt.letter}</span><span>${escapeHtml(opt.text)}</span>`;
+    btn.addEventListener("click", () => toggleChoice(opt.letter));
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById("answeredCount").textContent =
+    `Answered: ${testItems.filter(i => i.chosen.size > 0).length} / ${testItems.length}`;
+  document.getElementById("prevBtn").disabled = currentIdx === 0;
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = currentIdx === testItems.length - 1;
+  nextBtn.style.display = currentIdx === testItems.length - 1 ? "none" : "";
+  renderNavGrid();
+}
+
+function toggleChoice(letter) {
+  if (submitted) return;
+  const item = testItems[currentIdx];
+  const q = item.q;
+  if (q.answers.length === 1) {
+    item.chosen = item.chosen.has(letter) ? new Set() : new Set([letter]);
+  } else {
+    if (item.chosen.has(letter)) item.chosen.delete(letter);
+    else if (item.chosen.size < q.answers.length) item.chosen.add(letter);
+  }
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.classList.toggle("selected", item.chosen.has(btn.dataset.letter));
+  });
+  document.getElementById("answeredCount").textContent =
+    `Answered: ${testItems.filter(i => i.chosen.size > 0).length} / ${testItems.length}`;
+  renderNavGrid();
+}
+
+function renderNavGrid() {
+  const grid = document.getElementById("qnavGrid");
+  grid.innerHTML = testItems.map((item, i) => {
+    const cls = [
+      "qnav-btn",
+      item.chosen.size > 0 ? "answered" : "",
+      item.flagged ? "flagged" : "",
+      i === currentIdx && !submitted ? "current" : ""
+    ].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-i="${i}">${i + 1}</button>`;
+  }).join("");
+}
+document.getElementById("qnavGrid").addEventListener("click", e => {
+  const btn = e.target.closest(".qnav-btn");
+  if (!btn || submitted) return;
+  currentIdx = parseInt(btn.dataset.i, 10);
+  renderQuestion();
+});
+
+function submitTest(auto) {
+  if (submitted) return;
+  const unanswered = testItems.filter(i => i.chosen.size === 0).length;
+  if (!auto && unanswered > 0) {
+    if (!confirm(`${unanswered} question${unanswered > 1 ? "s are" : " is"} still unanswered. Submit anyway?`)) return;
+  }
+  if (auto && unanswered > 0 && !confirm(`Time is up with ${unanswered} unanswered question${unanswered > 1 ? "s" : ""}. Submit for grading?`)) {
+    return;
+  }
+  submitted = true;
+  clearInterval(timerId);
+  showResults();
+}
+
+function showResults() {
+  document.getElementById("testPanel").classList.add("hidden");
+  document.getElementById("resultsPanel").classList.remove("hidden");
+  document.getElementById("timer").classList.remove("danger");
+
+  let correctCount = 0;
+  testItems.forEach(item => {
+    const expected = item.q.answers.slice().sort();
+    const chosen = Array.from(item.chosen).sort();
+    item.isCorrect = chosen.length === expected.length && chosen.every((v, i) => v === expected[i]);
+    if (item.isCorrect) correctCount++;
+  });
+
+  const pct = Math.round((correctCount / testItems.length) * 100);
+  const passed = pct >= PASS_PCT;
+  document.getElementById("resPct").textContent = `${pct}%`;
+  const verdict = document.getElementById("resVerdict");
+  verdict.textContent = passed ? `✓ Pass — at or above the ${PASS_PCT}% benchmark` : `✗ Below the ${PASS_PCT}% benchmark`;
+  verdict.className = passed ? "result-pass" : "result-fail";
+  const mins = Math.round((totalSec - Math.max(0, remainingSec)) / 60);
+  document.getElementById("resDetail").textContent =
+    `${correctCount} of ${testItems.length} correct • time used ${mins} min` +
+    (passed ? " • AWS-style scaled score ≈ " + Math.min(1000, Math.round(100 + pct * 9)) + "/1000" : "") +
+    (unansweredCount() ? ` • ${unansweredCount()} left blank` : "");
+
+  // Per-test breakdown
+  const byTest = {};
+  testItems.forEach(item => {
+    byTest[item.q.test] = byTest[item.q.test] || { c: 0, n: 0 };
+    byTest[item.q.test].n++;
+    if (item.isCorrect) byTest[item.q.test].c++;
+  });
+  document.getElementById("resStats").innerHTML = Object.keys(byTest).sort((a, b) => a - b).map(t => {
+    const b = byTest[t];
+    const p = Math.round((b.c / b.n) * 100);
+    return `<div class="stat-card" style="min-width:110px;">
+      <div class="stat-label">Test ${t}</div>
+      <div class="stat-value" style="color:${p >= PASS_PCT ? "var(--green)" : "var(--red)"};">${p}%</div>
+      <div class="stat-sub">${b.c}/${b.n}</div>
+    </div>`;
+  }).join("");
+
+  renderReview();
+}
+
+function unansweredCount() {
+  return testItems.filter(i => i.chosen.size === 0).length;
+}
+
+let reviewFilter = "wrong";
+function renderReview() {
+  const list = testItems.filter(i => reviewFilter === "all" || !i.isCorrect);
+  const wrap = document.getElementById("reviewWrap");
+  if (!list.length) {
+    wrap.innerHTML = `<div class="subtitle" style="text-align:center; padding:10px;">🎉 Nothing wrong in this filter.</div>`;
+    return;
+  }
+  wrap.innerHTML = `<h3 style="font-size:1rem; margin-top:6px;">Review (${list.length})</h3>` + list.map(item => {
+    const q = item.q;
+    const chosen = Array.from(item.chosen).sort().join(", ") || "—";
+    return `
+    <div class="review-item ${item.isCorrect ? "" : "wrong"}">
+      <div class="badges" style="margin-bottom:6px;">
+        <span class="badge">Test ${q.test} • Q${q.qnum}</span>
+        <span class="badge">${item.isCorrect ? "✓ Correct" : "✗ Wrong"}</span>
+        ${item.flagged ? '<span class="badge badge-flag">⚑ was flagged</span>' : ""}
+      </div>
+      <div class="review-q">${escapeHtml(q.question)}</div>
+      <div class="review-ans ${item.isCorrect ? "correct-line" : "yours-wrong"}">Your answer: ${escapeHtml(chosen)}</div>
+      <div class="review-ans correct-line">Correct: ${q.answers.join(", ")}</div>
+      <div class="review-exp">${escapeHtml(q.explanation)}</div>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("presetPills").addEventListener("click", e => {
+  if (!e.target.classList.contains("pill")) return;
+  document.querySelectorAll("#presetPills .pill").forEach(p => p.classList.remove("active"));
+  e.target.classList.add("active");
+  updateScopeInfo();
+});
+document.getElementById("scopeSelect").addEventListener("change", updateScopeInfo);
+document.getElementById("startBtn").addEventListener("click", startTest);
+document.getElementById("prevBtn").addEventListener("click", () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } });
+document.getElementById("nextBtn").addEventListener("click", () => { if (currentIdx < testItems.length - 1) { currentIdx++; renderQuestion(); } });
+document.getElementById("flagBtn").addEventListener("click", () => {
+  const item = testItems[currentIdx];
+  item.flagged = !item.flagged;
+  renderQuestion();
+});
+document.getElementById("submitTestBtn").addEventListener("click", () => submitTest(false));
+document.getElementById("exitTestBtn").addEventListener("click", () => {
+  if (!confirm("Abandon this test? Answers will be discarded without grading.")) return;
+  clearInterval(timerId);
+  submitted = true;
+  document.getElementById("testPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+});
+document.getElementById("retakeBtn").addEventListener("click", startTest);
+document.getElementById("backSetupBtn").addEventListener("click", () => {
+  document.getElementById("resultsPanel").classList.add("hidden");
+  document.getElementById("setupPanel").classList.remove("hidden");
+});
+document.getElementById("reviewFilter").addEventListener("click", e => {
+  if (!e.target.classList.contains("pill")) return;
+  document.querySelectorAll("#reviewFilter .pill").forEach(p => p.classList.remove("active"));
+  e.target.classList.add("active");
+  reviewFilter = e.target.dataset.f;
+  renderReview();
+});
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("testPanel").classList.contains("hidden") || submitted) return;
+  const key = e.key.toUpperCase();
+  const mapNum = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E" };
+  const letter = mapNum[key] || (["A","B","C","D","E"].includes(key) ? key : null);
+  if (letter) {
+    const q = testItems[currentIdx].q;
+    if (q.options.some(o => o.letter === letter)) toggleChoice(letter);
+  } else if (e.key === "ArrowRight" && currentIdx < testItems.length - 1) {
+    currentIdx++; renderQuestion();
+  } else if (e.key === "ArrowLeft" && currentIdx > 0) {
+    currentIdx--; renderQuestion();
+  }
+});
+
+renderNav("test");
+applyTheme(state);
+wireThemeToggle(state);
+updateScopeInfo();
+</script>
+</body>
+</html>
