@@ -338,7 +338,7 @@ function gradeQuestion() {
   document.getElementById("feedbackTitle").textContent = isCorrect
     ? `✓ Correct! (${expected.join(", ")})`
     : `✗ Incorrect — Correct Answer: ${expected.join(", ")}`;
-  document.getElementById("feedbackBody").textContent = q.explanation || "No explanation available for this question.";
+  document.getElementById("feedbackBody").innerHTML = q.explanation ? explanationTableHtml(q) : "No explanation available for this question.";
 
   const pct = Math.round((sessionCorrect / sessionAnswered) * 100);
   document.getElementById("sessionScore").textContent = `Session: ${sessionCorrect} / ${sessionAnswered} (${pct}%)`;
@@ -375,7 +375,7 @@ function showSummary() {
         <div class="missed-item">
           <div class="missed-q">[Test ${item.q.test} • Q${item.q.qnum}] ${escapeHtml(item.q.question)}</div>
           <div class="missed-ans">Correct: ${item.q.answers.join(", ")} (You picked: ${item.chosen.join(", ")})</div>
-          <div class="missed-exp">${escapeHtml(item.q.explanation)}</div>
+          <div class="missed-exp">${explanationTableHtml(item.q)}</div>
         </div>
       `).join("");
   }
@@ -415,8 +415,7 @@ function renderBrowse() {
       <details>
         <summary style="cursor:pointer; color:var(--accent); font-weight:600; font-size:0.88rem;">Reveal Answer & Explanation</summary>
         <div class="browse-ans">
-          <div style="color:var(--green); font-weight:700; margin-bottom:4px;">Correct Answer: ${q.answers.join(", ")}</div>
-          <div>${escapeHtml(q.explanation)}</div>
+          ${explanationTableHtml(q)}
         </div>
       </details>
     </div>

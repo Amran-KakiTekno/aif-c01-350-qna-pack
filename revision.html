@@ -187,8 +187,7 @@ function renderQuestion() {
   document.getElementById("nextBtn").classList.add("hidden");
 
   // Open book notes are always visible
-  document.getElementById("obBody").textContent =
-    `Correct answer: ${q.answers.join(", ")} — ${q.explanation}`;
+  document.getElementById("obBody").innerHTML = explanationTableHtml(q);
 }
 
 function handleSelect(letter) {
@@ -272,7 +271,7 @@ function showSummary() {
         <div class="missed-item">
           <div class="missed-q">[Test ${item.q.test} • Q${item.q.qnum}] ${escapeHtml(item.q.question)}</div>
           <div class="missed-ans">Correct: ${item.q.answers.join(", ")}${item.chosen.length ? ` (You picked: ${item.chosen.join(", ")})` : ""}</div>
-          <div class="missed-exp">${escapeHtml(item.q.explanation)}</div>
+          <div class="missed-exp">${explanationTableHtml(item.q)}</div>
         </div>
       `).join("");
   }

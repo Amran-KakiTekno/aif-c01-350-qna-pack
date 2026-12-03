@@ -68,3 +68,52 @@ function renderNav(active) {
     `<a href="${href}"${key === active ? ' class="active"' : ""}>${label}</a>`
   ).join("");
 }
+
+// Explanations follow a fixed pattern: "A is correct. <reason> B is wrong: <reason> C is wrong: <reason>."
+// Parse it into { correctLetters, correctReason, wrong: [{letter, reason}] }, or null when it does not fit.
+function parseExplanation(q) {
+  const exp = q.explanation || "";
+  const opener = exp.match(/^\s*([A-Z](?:\s*(?:,|and)\s*[A-Z])*)\s+(?:is|are)\s+correct\./i);
+  if (!opener) return null;
+  const correctLetters = (opener[1].toUpperCase().match(/[A-Z]/g) || []);
+  const rest = exp.slice(opener[0].length);
+  const parts = rest.split(/\s+([A-Z])\s+is\s+wrong:\s*/);
+  const correctReason = parts[0].trim();
+  const wrong = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    let reason = (parts[i + 1] || "").trim();
+    reason = reason.charAt(0).toUpperCase() + reason.slice(1);
+    wrong.push({ letter: parts[i].toUpperCase(), reason });
+  }
+  const expected = q.options.map(o => o.letter).filter(l => !q.answers.includes(l)).sort().join("");
+  const got = wrong.map(w => w.letter).sort().join("");
+  if (!correctReason || !wrong.length || got !== expected) return null;
+  return { correctLetters, correctReason, wrong };
+}
+
+// Render an explanation as a readable table: green "why correct" block + one row per wrong option.
+// Falls back to the plain escaped text when parsing fails.
+function explanationTableHtml(q) {
+  const p = parseExplanation(q);
+  if (!p) return `<div class="exp-plain">${escapeHtml(q.explanation || "No explanation available for this question.")}</div>`;
+  const optText = Object.fromEntries(q.options.map(o => [o.letter, o.text]));
+  const correctLines = p.correctLetters.map(l => `<div class="exp-correct-opt"><span class="exp-pill exp-pill-correct">${l}</span> ${escapeHtml(optText[l] || "")}</div>`).join("");
+  const rows = p.wrong.map(w => `
+      <tr>
+        <td class="exp-opt"><span class="exp-pill exp-pill-wrong">${w.letter}</span> ${escapeHtml(optText[w.letter] || "")}</td>
+        <td class="exp-why">${escapeHtml(w.reason)}</td>
+      </tr>`).join("");
+  const correctLabel = p.correctLetters.length > 1 ? "answers" : "answer";
+  return `
+    <div class="exp-block">
+      <div class="exp-correct">
+        <div class="exp-correct-head">✓ Correct ${correctLabel}: ${p.correctLetters.join(", ")}</div>
+        ${correctLines}
+        <div class="exp-reason">${escapeHtml(p.correctReason)}</div>
+      </div>
+      <div class="exp-wrong-head">✗ Why the other options are wrong</div>
+      <table class="exp-table">
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}

@@ -365,7 +365,7 @@ function renderReview() {
       <div class="review-q">${escapeHtml(q.question)}</div>
       <div class="review-ans ${item.isCorrect ? "correct-line" : "yours-wrong"}">Your answer: ${escapeHtml(chosen)}</div>
       <div class="review-ans correct-line">Correct: ${q.answers.join(", ")}</div>
-      <div class="review-exp">${escapeHtml(q.explanation)}</div>
+      <div class="review-exp">${explanationTableHtml(q)}</div>
     </div>`;
   }).join("");
 }

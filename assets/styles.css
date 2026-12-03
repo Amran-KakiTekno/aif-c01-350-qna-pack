@@ -212,7 +212,7 @@ select:focus, input[type="text"]:focus { outline: none; border-color: var(--acce
 }
 .missed-q { font-weight: 600; margin-bottom: 6px; }
 .missed-ans { font-size: 0.86rem; color: var(--green); font-weight: 700; margin-bottom: 4px; }
-.missed-exp { font-size: 0.86rem; color: var(--muted); white-space: pre-line; }
+.missed-exp { font-size: 0.86rem; color: var(--muted); }
 
 .browse-list { display: flex; flex-direction: column; gap: 12px; max-height: 65vh; overflow-y: auto; padding-right: 4px; }
 .browse-card {
@@ -227,7 +227,7 @@ select:focus, input[type="text"]:focus { outline: none; border-color: var(--acce
   background: var(--blue-soft); border-left: 4px solid var(--blue);
 }
 .ob-notes .ob-title { font-weight: 800; font-size: 0.86rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
-.ob-notes .ob-body { font-size: 0.93rem; line-height: 1.6; white-space: pre-line; }
+.ob-notes .ob-body { font-size: 0.93rem; line-height: 1.6; }
 
 /* Real Test page */
 .timer {
@@ -261,5 +261,38 @@ select:focus, input[type="text"]:focus { outline: none; border-color: var(--acce
 .review-ans { font-size: 0.88rem; margin-bottom: 4px; }
 .review-ans.yours-wrong { color: var(--red); font-weight: 700; }
 .review-ans.correct-line { color: var(--green); font-weight: 700; }
-.review-exp { font-size: 0.86rem; color: var(--muted); white-space: pre-line; margin-top: 6px; }
+.review-exp { font-size: 0.86rem; color: var(--muted); margin-top: 6px; }
 .stat-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+
+/* Explanation table (shared across practice, open book and real test) */
+.exp-block { margin-top: 4px; }
+.exp-correct {
+  background: var(--green-soft); border: 1px solid rgba(16,185,129,0.35);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+}
+.exp-correct-head { color: var(--green); font-weight: 800; font-size: 0.92rem; margin-bottom: 6px; }
+.exp-correct-opt { font-size: 0.88rem; margin-bottom: 4px; }
+.exp-reason { font-size: 0.88rem; color: var(--text); margin-top: 6px; line-height: 1.55; }
+.exp-wrong-head { color: var(--red); font-weight: 800; font-size: 0.92rem; margin-bottom: 6px; }
+.exp-table { width: 100%; border-collapse: collapse; }
+.exp-table td {
+  padding: 8px 10px; font-size: 0.86rem; line-height: 1.5;
+  border-top: 1px solid var(--border); vertical-align: top;
+}
+.exp-table tr:first-child td { border-top: none; }
+.exp-opt { width: 46%; color: var(--text); }
+.exp-why { color: var(--muted); }
+.exp-pill {
+  display: inline-block; min-width: 22px; text-align: center;
+  font-weight: 800; font-size: 0.78rem; border-radius: 6px;
+  padding: 2px 6px; margin-right: 4px;
+}
+.exp-pill-correct { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+.exp-pill-wrong { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+.exp-plain { font-size: 0.88rem; color: var(--muted); white-space: pre-line; }
+@media (max-width: 640px) {
+  .exp-table, .exp-table tbody, .exp-table tr, .exp-table td { display: block; width: 100%; }
+  .exp-table tr { padding: 8px 0; border-top: 1px solid var(--border); }
+  .exp-table tr:first-child { border-top: none; }
+  .exp-table td { border: none; padding: 2px 0; }
+}
