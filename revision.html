@@ -234,9 +234,11 @@ function check() {
   document.getElementById("feedbackTitle").textContent = isCorrect
     ? `✓ Correct — same as the notes!`
     : `✗ Not quite — Correct Answer: ${expected.join(", ")}`;
-  document.getElementById("feedbackBody").textContent = isCorrect
-    ? "Compare your reasoning with the Open Book Notes below to lock it in."
-    : "Re-read the Open Book Notes below — the full reasoning is right there.";
+  document.getElementById("feedbackBody").innerHTML =
+    (isCorrect
+      ? `<div class="fb-lead">Same as the notes — nice. Full reasoning:</div>`
+      : `<div class="fb-lead">Re-read the reasoning — the notes below stay visible:</div>`)
+    + explanationTableHtml(q);
 
   document.getElementById("sessionScore").textContent = `Checked: ${sessionCorrect} / ${sessionAnswered}`;
   document.getElementById("progressFill").style.width = `${((currentIdx + 1) / sessionQueue.length) * 100}%`;

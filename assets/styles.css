@@ -290,6 +290,7 @@ select:focus, input[type="text"]:focus { outline: none; border-color: var(--acce
 .exp-pill-correct { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
 .exp-pill-wrong { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
 .exp-plain { font-size: 0.88rem; color: var(--muted); white-space: pre-line; }
+.fb-lead { font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; }
 @media (max-width: 640px) {
   .exp-table, .exp-table tbody, .exp-table tr, .exp-table td { display: block; width: 100%; }
   .exp-table tr { padding: 8px 0; border-top: 1px solid var(--border); }
